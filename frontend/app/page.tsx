@@ -41,6 +41,7 @@ import {
   PanelLeftOpen,
   Menu,
   X,
+  Keyboard,
 } from "lucide-react";
 
 type TabId = "overview" | "map" | "harvest" | "history" | "system";
@@ -120,10 +121,45 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [classificationResult, setClassificationResult] = useState<ClassificationResult | null>(
     null
   );
   const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+
+  // Keyboard shortcuts untuk navigasi cepat GCS (aman dari WASD kontrol drone).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === "Escape") {
+        setShortcutsOpen(false);
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (e.key === "?") {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+      if (e.key === "[") {
+        e.preventDefault();
+        setSidebarCollapsed((v) => !v);
+        return;
+      }
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < TABS.length) {
+        setActiveTab(TABS[idx].id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handlePlaceTarget = useCallback(
     (wp: Waypoint | null) => {
@@ -249,6 +285,17 @@ export default function Home() {
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-3 text-xs shrink-0">
+          <button
+            type="button"
+            onClick={() => setShortcutsOpen(true)}
+            title="Pintasan Keyboard (?)"
+            aria-label="Pintasan Keyboard"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-panel border border-slate-700/80 text-slate-400 hover:text-slate-100 hover:border-slate-500 transition"
+          >
+            <Keyboard className="w-3.5 h-3.5" />
+            <kbd className="font-mono text-[10px] text-slate-300">?</kbd>
+          </button>
+
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel border border-slate-700/80">
             <span
               className={`w-2 h-2 rounded-full ${
@@ -403,6 +450,75 @@ export default function Home() {
           {activeTab === "system" && <SystemStatus rosConnected={connected} />}
         </main>
       </div>
+
+      {/* Keyboard Shortcuts Help Modal */}
+      {shortcutsOpen && (
+        <div
+          className="fixed inset-0 z-[2000] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShortcutsOpen(false)}
+        >
+          <div
+            className="glass-panel rounded-2xl p-5 w-full max-w-md flex flex-col gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
+                <Keyboard className="w-4 h-4 text-emerald-400" />
+                Pintasan Keyboard GCS
+              </div>
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(false)}
+                aria-label="Tutup bantuan pintasan"
+                className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2 text-xs">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Navigasi Dashboard
+              </div>
+              {[
+                { key: "1 – 5", desc: "Pindah cepat antar tab (Overview, Peta, AI, Logs, System)" },
+                { key: "[", desc: "Ciutkan / perluas sidebar navigasi" },
+                { key: "?", desc: "Buka / tutup jendela bantuan pintasan ini" },
+                { key: "Esc", desc: "Tutup modal atau menu mobile" },
+              ].map((s) => (
+                <div
+                  key={s.key}
+                  className="flex items-center justify-between py-1.5 border-b border-slate-800/60"
+                >
+                  <span className="text-slate-300">{s.desc}</span>
+                  <kbd className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300">
+                    {s.key}
+                  </kbd>
+                </div>
+              ))}
+
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mt-2">
+                Kendali Manual Drone (Saat Aktif)
+              </div>
+              {[
+                { key: "W / S / A / D", desc: "Maju / Mundur / Geser Kiri / Geser Kanan" },
+                { key: "R / F", desc: "Naik (Altitude +) / Turun (Altitude -)" },
+                { key: "Q / E", desc: "Putar Yaw Kiri / Kanan" },
+              ].map((s) => (
+                <div
+                  key={s.key}
+                  className="flex items-center justify-between py-1.5 border-b border-slate-800/60 last:border-b-0"
+                >
+                  <span className="text-slate-300">{s.desc}</span>
+                  <kbd className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
+                    {s.key}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
