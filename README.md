@@ -71,13 +71,15 @@ Autonomus drone/
    - Deteksi rintangan dinamis menggunakan sensor LiDAR 2D Gazebo.
    - Algoritma perencanaan rute **A\*** dan pola survei otomatis **Boustrophedon** terintegrasi.
 3. **AI Crop Readiness & Photogrammetry:**
-   - Stitching otomatis dari foto drone JPEG (EXIF WGS84) menjadi orthophoto georeferensi via NodeODM.
+   - Stitching otomatis dari foto drone JPEG (EXIF WGS84) menjadi orthophoto georeferensi via NodeODM (dengan fitur drag-and-drop & pembatalan proses).
    - Segmentasi HSV adaptif 2-kelas (Padi Matang vs Padi Hijau) dengan perbaikan kontras CLAHE.
-   - Estimasi luas lahan ($m^2$) dan estimasi hasil panen (ton GKP).
-4. **Offline Edge Computing & Resilient Telemetry:**
-   - Dashboard offline menggunakan vektor tiles `PMTiles` lokal tanpa internet lapangan.
-   - Logging batch asinkron berkecepatan tinggi ke PostgreSQL (`telemetry_logs`, `battery_logs`, `obstacle_logs`, `wind_logs`).
-   - Autentikasi operator terenkripsi HMAC-SHA256 *signed cookies*.
+   - Galeri riwayat analisis klasifikasi (`GET /results`), preview lightbox citra, overlay peta GIS, dan **Export Laporan (CSV & JSON)**.
+   - Estimasi luas lahan (m²) dan estimasi hasil panen (ton GKP).
+4. **Modern Tactical GCS Dashboard & Safety:**
+   - Antarmuka *Tactical Dark* dengan tipografi `Inter` & `JetBrains Mono`, sidebar *collapsible*, navigasi mobile responsif, dan **Keyboard Shortcuts** (`1–5`, `[`, `?`).
+   - **Pre-Flight Checklist** interaktif (gabungan verifikasi otomatis sistem & pengecekan fisik operator) dan **Realtime Telemetry Alerts** (baterai rendah/kritis, RTL, rintangan LiDAR, latensi tinggi).
+   - **Mission Logs & Analytics** berbasis PostgreSQL/Supabase dengan kartu KPI, pencarian, filter status, dan **Export CSV**.
+   - **Offline Edge Computing:** Basemap vektor `PMTiles` lokal, logging batch asinkron ke PostgreSQL, dan autentikasi HMAC-SHA256 *signed cookies*.
 
 ---
 
