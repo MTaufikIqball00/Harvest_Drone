@@ -132,7 +132,7 @@ function ObstacleAvoidanceBarImpl() {
       </div>
 
       {/* Meter proximity realtime */}
-      <div className="h-2.5 w-full rounded-full bg-slate-800/80 overflow-hidden">
+      <div className="h-2.5 w-full rounded-full bg-slate-950/80 border border-slate-800/80 overflow-hidden">
         <div
           className={`h-full rounded-full ${tone.bar} transition-[width] duration-150`}
           style={{ width: `${fillPct}%` }}
@@ -140,30 +140,37 @@ function ObstacleAvoidanceBarImpl() {
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-[11px]">
-        <div className="flex flex-col">
-          <span className="text-slate-500">Jarak hindar</span>
-          <span className={`font-mono font-bold ${tone.text}`}>
+        <div className="flex flex-col bg-slate-950/50 rounded-lg px-2.5 py-1.5 border border-slate-800/60">
+          <span className="text-[10px] text-slate-500 uppercase font-semibold">Jarak hindar</span>
+          <span className={`font-mono font-bold tabular-nums ${tone.text}`}>
             {avoidDist === null ? "—" : `${avoidDist.toFixed(1)} m`}
           </span>
         </div>
-        <div className="flex flex-col">
-          <span className="text-slate-500 flex items-center gap-1">
+        <div className="flex flex-col bg-slate-950/50 rounded-lg px-2.5 py-1.5 border border-slate-800/60">
+          <span className="text-[10px] text-slate-500 uppercase font-semibold flex items-center gap-1">
             <Trees className="w-3 h-3" /> Rintangan
           </span>
           <span className="font-mono font-semibold text-slate-200 truncate" title={nearestLabel}>
             {near ? nearestLabel : "—"}
           </span>
         </div>
-        <div className="flex flex-col">
-          <span className="text-slate-500">ODI (r{ODI_RADIUS_M}m)</span>
-          <span className="font-mono font-bold text-cyan-300">{odi}</span>
+        <div className="flex flex-col bg-slate-950/50 rounded-lg px-2.5 py-1.5 border border-slate-800/60">
+          <span className="text-[10px] text-slate-500 uppercase font-semibold">
+            ODI (r{ODI_RADIUS_M}m)
+          </span>
+          <span className="font-mono font-bold text-cyan-300 tabular-nums">{odi}</span>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[10px] text-slate-400 border-t border-slate-700/50 pt-1.5">
+      <div className="flex items-center gap-1.5 text-[10px] text-slate-400 border-t border-slate-800/70 pt-2">
         <Zap className="w-3 h-3 text-cyan-400" />
-        Planner: <span className="font-semibold text-slate-300">{algo}</span>
-        {!armed && <span className="ml-auto text-slate-500">Aktif saat drone terbang</span>}
+        <span>Planner:</span>
+        <span className="font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-slate-200">
+          {algo}
+        </span>
+        {!armed && (
+          <span className="ml-auto font-mono text-slate-500">Standby di darat</span>
+        )}
       </div>
     </div>
   );
