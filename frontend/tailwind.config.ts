@@ -8,12 +8,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
         slate: {
           850: "#151e2e",
-          950: "#0b0f19",
+          950: "#070b14",
         },
         emerald: {
           500: "#10b981",

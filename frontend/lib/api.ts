@@ -64,6 +64,24 @@ export interface ClassificationResult {
   duration_seconds?: number;
 }
 
+export interface ResultSummaryItem {
+  filename: string;
+  timestamp?: string | null;
+  verdict?: "SIAP PANEN" | "BELUM SIAP PANEN" | "UNKNOWN" | string | null;
+  yellow_pct?: number | null;
+  threshold?: number | null;
+  visualization_url?: string | null;
+}
+
+export interface NodeOdmStatus {
+  ok?: boolean;
+  version?: string;
+  engine?: string;
+  engine_version?: string;
+  max_parallel_tasks?: number;
+  task_queue_count?: number;
+}
+
 const API_BASE = process.env.NEXT_PUBLIC_FASTAPI_URL || "http://127.0.0.1:8000";
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -88,6 +106,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const api = {
   getHealth: (signal?: AbortSignal) =>
     request<{ status: string; timestamp: string; active_jobs: number }>("/health", { signal }),
+
+  getNodeOdmStatus: (signal?: AbortSignal): Promise<NodeOdmStatus> =>
+    request<NodeOdmStatus>("/nodeodm/status", { signal }),
 
   submitStitchJob: (files: File[], threshold = 0.6, signal?: AbortSignal): Promise<JobInfo> => {
     const formData = new FormData();
@@ -121,8 +142,15 @@ export const api = {
       signal,
     }),
 
-  listResults: (signal?: AbortSignal): Promise<{ count: number; results: ClassificationResult[] }> =>
-    request<{ count: number; results: ClassificationResult[] }>("/results", { signal }),
+  listResults: (
+    signal?: AbortSignal
+  ): Promise<{ count: number; skipped?: number; results: ResultSummaryItem[] }> =>
+    request<{ count: number; skipped?: number; results: ResultSummaryItem[] }>("/results", {
+      signal,
+    }),
+
+  getResultDetail: (filename: string, signal?: AbortSignal): Promise<ClassificationResult> =>
+    request<ClassificationResult>(`/files/results/${encodeURIComponent(filename)}`, { signal }),
 
   /** URL file output. Kategori & nama file di-encode agar aman dipakai di <img>. */
   fileUrl: (kategori: string, filename: string): string =>
