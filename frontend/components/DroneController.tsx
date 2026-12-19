@@ -359,24 +359,42 @@ function DroneControllerImpl({
       </div>
 
       {/* Flight Timers */}
-      <div className="grid grid-cols-2 gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-        <div className="flex items-center justify-between px-2">
-          <div className="flex items-center gap-2">
-            <Timer className="w-4 h-4 text-amber-400" />
-            <span className="text-xs text-slate-400 font-medium">Manual</span>
-          </div>
-          <span className="text-sm font-mono font-bold text-amber-300 tabular-nums">
-            {formatTimer(manualFlightTime)}
-          </span>
+      <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800 flex flex-col gap-2">
+        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 px-1">
+          <span>Durasi Terbang Sesi Ini</span>
+          {(manualFlightTime > 0 || autoFlightTime > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                setManualFlightTime(0);
+                setAutoFlightTime(0);
+              }}
+              className="text-slate-400 hover:text-slate-200 flex items-center gap-1 transition"
+              title="Reset timer penerbangan"
+            >
+              <RotateCcw className="w-3 h-3" /> Reset
+            </button>
+          )}
         </div>
-        <div className="flex items-center justify-between px-2 border-l border-slate-800">
-          <div className="flex items-center gap-2">
-            <Timer className="w-4 h-4 text-cyan-400" />
-            <span className="text-xs text-slate-400 font-medium">Auto</span>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex items-center justify-between px-2">
+            <div className="flex items-center gap-2">
+              <Timer className="w-4 h-4 text-amber-400" />
+              <span className="text-xs text-slate-400 font-medium">Manual</span>
+            </div>
+            <span className="text-sm font-mono font-bold text-amber-300 tabular-nums">
+              {formatTimer(manualFlightTime)}
+            </span>
           </div>
-          <span className="text-sm font-mono font-bold text-cyan-300 tabular-nums">
-            {formatTimer(autoFlightTime)}
-          </span>
+          <div className="flex items-center justify-between px-2 border-l border-slate-800">
+            <div className="flex items-center gap-2">
+              <Timer className="w-4 h-4 text-cyan-400" />
+              <span className="text-xs text-slate-400 font-medium">Auto</span>
+            </div>
+            <span className="text-sm font-mono font-bold text-cyan-300 tabular-nums">
+              {formatTimer(autoFlightTime)}
+            </span>
+          </div>
         </div>
       </div>
 
