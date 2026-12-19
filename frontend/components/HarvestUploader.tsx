@@ -20,9 +20,9 @@
  *    fetch yatim.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type JobInfo, type ClassificationResult } from "@/lib/api";
-import { UploadCloud, AlertTriangle, Loader2, FileImage, Sparkles } from "lucide-react";
+import { UploadCloud, AlertTriangle, Loader2, FileImage, Sparkles, XCircle } from "lucide-react";
 
 const POLL_INTERVAL_MS = 2000;
 /** Stitching ODM bisa lama; batasi total tunggu, jangan polling selamanya. */
@@ -34,11 +34,17 @@ interface Props {
 
 export function HarvestUploader({ onClassificationDone }: Props) {
   const [files, setFiles] = useState<File[]>([]);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [threshold, setThreshold] = useState<number>(0.6);
   const [loading, setLoading] = useState<boolean>(false);
   const [jobStatus, setJobStatus] = useState<JobInfo | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const totalSizeMb = useMemo(
+    () => files.reduce((acc, f) => acc + f.size, 0) / (1024 * 1024),
+    [files]
+  );
 
   /** Dibatalkan saat unmount — mematikan polling DAN request yang menggantung. */
   const abortRef = useRef<AbortController | null>(null);
@@ -58,7 +64,14 @@ export function HarvestUploader({ onClassificationDone }: Props) {
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
+    setIsDragging(false);
     if (e.dataTransfer.files) setFiles(Array.from(e.dataTransfer.files));
+  }, []);
+
+  const handleCancel = useCallback(() => {
+    abortRef.current?.abort();
+    setLoading(false);
+    setErrorMsg("Proses upload / pemantauan dibatalkan oleh operator.");
   }, []);
 
   /** Sleep yang menghormati sinyal abort — pengganti setInterval yang bocor. */
@@ -158,10 +171,18 @@ export function HarvestUploader({ onClassificationDone }: Props) {
       </div>
 
       <div
-        onDragOver={(e) => e.preventDefault()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!isDragging) setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        className="border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-900/50 hover:bg-slate-900/80 rounded-xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3"
+        className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3 ${
+          isDragging
+            ? "border-emerald-400 bg-emerald-500/10 shadow-lg shadow-emerald-950/30"
+            : "border-slate-700 hover:border-emerald-500/60 bg-slate-950/50 hover:bg-slate-900/70"
+        }`}
       >
         <input
           ref={inputRef}
@@ -183,17 +204,28 @@ export function HarvestUploader({ onClassificationDone }: Props) {
       </div>
 
       {files.length > 0 && (
-        <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-700 text-xs flex items-center justify-between">
+        <div
+          className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+            files.length < 4
+              ? "bg-amber-500/10 border-amber-500/40"
+              : "bg-slate-950/60 border-slate-800"
+          }`}
+        >
           <div className="flex items-center gap-2 text-slate-200 truncate">
             <FileImage className="w-4 h-4 text-cyan-400 flex-shrink-0" />
             <span className="truncate">
-              {files.length} file dipilih: {files.map((f) => f.name).join(", ")}
+              <strong className="font-mono">{files.length}</strong> foto (
+              <span className="font-mono">{totalSizeMb.toFixed(1)} MB</span>)
+              {files.length < 4 && (
+                <span className="text-amber-300 ml-1.5">— butuh min. 4 foto</span>
+              )}
             </span>
           </div>
           <button
+            type="button"
             onClick={() => setFiles([])}
             disabled={loading}
-            className="text-slate-400 hover:text-red-400 disabled:opacity-40 ml-2 text-xs"
+            className="text-slate-400 hover:text-red-400 disabled:opacity-40 ml-2 text-xs font-semibold"
           >
             Clear
           </button>
@@ -217,22 +249,34 @@ export function HarvestUploader({ onClassificationDone }: Props) {
           />
         </div>
 
-        <button
-          onClick={handleUploadAndAnalyze}
-          disabled={files.length < 4 || loading}
-          title={files.length < 4 ? "Minimum 4 foto" : undefined}
-          className="py-2.5 px-6 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold transition-all text-xs flex items-center gap-2 shadow-lg"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" /> Processing AI...
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4" /> Jalankan Klasifikasi AI
-            </>
+        <div className="flex items-center gap-2">
+          {loading && (
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="py-2.5 px-3.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-semibold transition-all text-xs flex items-center gap-1.5"
+            >
+              <XCircle className="w-4 h-4" /> Batal
+            </button>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={handleUploadAndAnalyze}
+            disabled={files.length < 4 || loading}
+            title={files.length < 4 ? "Minimum 4 foto" : undefined}
+            className="py-2.5 px-5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold transition-all text-xs flex items-center gap-2 shadow-lg"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Processing AI...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" /> Jalankan Klasifikasi AI
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {jobStatus && (
